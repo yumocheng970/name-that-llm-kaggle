@@ -1,4 +1,3 @@
-
 # Workflow Guide
 
 How we work on this project day to day. Read [SETUP.md](SETUP.md) first.
@@ -47,14 +46,14 @@ validation data into training. That's why `make_features()` returns an **unfitte
 | File | What's in it | Owner |
 |---|---|---|
 | `utils.py` | Shared functions and constants | Each person edits only their own parts |
-| `notebooks/01_data.ipynb` | Data, EDA, features, feature selection (Q1–19) | to be decideed |
-| `notebooks/02_models.ipynb` | 3 models, initial results (Q20–27) | to be decideed |
-| `notebooks/03_tuning.ipynb` | Tuning, regularization (Q28–36) | to be decideed |
-| `notebooks/04a_analysis.ipynb` | Analysis: FE impact, bias, ethics, challenges | to be decideed |
-| `notebooks/04b_analysis.ipynb` | Analysis: ablation, errors, model comparison | to be decideed |
-| `final_notebook.ipynb` | All parts merged (end of project) | to be decideed |
+| `notebooks/01_data.ipynb` | Data, EDA, features, feature selection (Q1–19) | TBD |
+| `notebooks/02_models.ipynb` | 3 models, initial results (Q20–27) | TBD |
+| `notebooks/03_tuning.ipynb` | Tuning, regularization (Q28–36) | TBD |
+| `notebooks/04a_analysis.ipynb` | Analysis, part 1 (Q37–47, split TBD) | TBD |
+| `notebooks/04b_analysis.ipynb` | Analysis, part 2 (Q37–47, split TBD) | TBD |
+| `final_notebook.ipynb` | All parts merged (end of project) | Both |
 
-Owners are proposed. We confirm them together.
+Owners: TBD. We decide the split together.
 
 **Only edit the notebooks you own.** "Save a copy in GitHub" replaces the whole file,
 so if two people edit the same notebook, one person's work is lost.
