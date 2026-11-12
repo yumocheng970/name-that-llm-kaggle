@@ -47,12 +47,12 @@ validation data into training. That's why `make_features()` returns an **unfitte
 | File | What's in it | Owner |
 |---|---|---|
 | `utils.py` | Shared functions and constants | Each person edits only their own parts |
-| `notebooks/01_data.ipynb` | Data, EDA, features, feature selection (Q1–19) | Yumo |
-| `notebooks/02_models.ipynb` | 3 models, initial results (Q20–27) | Vinay |
-| `notebooks/03_tuning.ipynb` | Tuning, regularization (Q28–36) | Vinay |
-| `notebooks/04a_analysis.ipynb` | Analysis: FE impact, bias, ethics, challenges | Yumo |
-| `notebooks/04b_analysis.ipynb` | Analysis: ablation, errors, model comparison | Vinay |
-| `final_notebook.ipynb` | All parts merged (end of project) | Both |
+| `notebooks/01_data.ipynb` | Data, EDA, features, feature selection (Q1–19) | to be decideed |
+| `notebooks/02_models.ipynb` | 3 models, initial results (Q20–27) | to be decideed |
+| `notebooks/03_tuning.ipynb` | Tuning, regularization (Q28–36) | to be decideed |
+| `notebooks/04a_analysis.ipynb` | Analysis: FE impact, bias, ethics, challenges | to be decideed |
+| `notebooks/04b_analysis.ipynb` | Analysis: ablation, errors, model comparison | to be decideed |
+| `final_notebook.ipynb` | All parts merged (end of project) | to be decideed |
 
 Owners are proposed. We confirm them together.
 
