@@ -46,11 +46,11 @@ validation data into training. That's why `make_features()` returns an **unfitte
 | File | What's in it | Owner |
 |---|---|---|
 | `utils.py` | Shared functions and constants | Each person edits only their own parts |
-| `notebooks/01_data.ipynb` | Data, EDA, features, feature selection (Q1–19) | TBD |
-| `notebooks/02_models.ipynb` | 3 models, initial results (Q20–27) | TBD |
-| `notebooks/03_tuning.ipynb` | Tuning, regularization (Q28–36) | TBD |
-| `notebooks/04a_analysis.ipynb` | Analysis, part 1 (Q37–47, split TBD) | TBD |
-| `notebooks/04b_analysis.ipynb` | Analysis, part 2 (Q37–47, split TBD) | TBD |
+| `01_data.ipynb` | Data, EDA, features, feature selection (Q1–19) | TBD |
+| `02_models.ipynb` | 3 models, initial results (Q20–27) | TBD |
+| `03_tuning.ipynb` | Tuning, regularization (Q28–36) | TBD |
+| `04a_analysis.ipynb` | Analysis, part 1 (Q37–47, split TBD) | TBD |
+| `04b_analysis.ipynb` | Analysis, part 2 (Q37–47, split TBD) | TBD |
 | `final_notebook.ipynb` | All parts merged (end of project) | Both |
 
 Owners: TBD. We decide the split together.
@@ -87,7 +87,7 @@ needs it, copy it into `utils.py`.
 
 ### Saving to GitHub
 - **File → Save a copy in GitHub** → tick **Include private repos** →
-  repo `yumocheng970/name-that-llm-kaggle`, branch `main`, path `notebooks/<file>.ipynb`.
+  repo `yumocheng970/name-that-llm-kaggle`, branch `main`, path `<file>.ipynb`.
 - Before saving: **Edit → Clear all outputs** if there are old errors you don't want to keep.
 - Save at meaningful checkpoints (end of a session, a finished section), not after every small change.
 - If the save fails: try another browser, or turn off browser extensions.
@@ -128,7 +128,7 @@ Put the best parameters into `utils.py` as constants so other notebooks don't tu
    final.cells.append(nbformat.v4.new_code_cell(open("utils.py").read()))
 
    for p in parts:
-       nb = nbformat.read(f"notebooks/{p}.ipynb", as_version=4)
+       nb = nbformat.read(f"{p}.ipynb", as_version=4)
        final.cells += [c for c in nb.cells
                        if not c.source.startswith("# SETUP")]
 
