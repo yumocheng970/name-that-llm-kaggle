@@ -1,15 +1,120 @@
+"""Shared code for the Name That LLM project.
+
+Notebooks import everything with `from utils import *`.
+Only final, reusable functions and decisions live here.
+"""
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import GroupKFold, cross_validate
+from sklearn.pipeline import FeatureUnion, make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+
+# ---------------------------------------------------------------------
+# Shared settings
+# ---------------------------------------------------------------------
+DATA_DIR = "/content/drive/MyDrive/CS6140/name-that-llm-data/"
+TEXT_COL = "text"
+LABEL_COL = "model"
+GROUP_COL = "prompt_id"
 RANDOM_STATE = 42
 N_SPLITS = 5
-TEXT_COL, LABEL_COL, GROUP_COL = "text", "model", "prompt_id"
+
+
+def load_data():
+    """Load the raw train and test CSV files from Drive."""
+    train = pd.read_csv(DATA_DIR + "train.csv")
+    test = pd.read_csv(DATA_DIR + "test.csv")
+    return train, test
+
+
+# ---------------------------------------------------------------------
+# Decisions from 01_data.ipynb
+# ---------------------------------------------------------------------
+# Sentence end: . ! ? optionally followed by closing quotes or brackets
+SENT_END = r"[.!?]+[\"”’')\]]*(?=\s|$)"
+
+# Rare punctuation features removed after filter and wrapper selection
+STYLE_DROP = ["exclaim_rate", "paren_rate", "question_rate"]
+
+# The 12 style features kept for training
+STYLE_KEEP = [
+    "word_count", "sentence_count", "avg_word_len", "log_avg_sentence_len",
+    "em_dash_rate", "semicolon_rate", "comma_rate", "colon_rate",
+    "quote_rate", "curly_apos_rate", "has_em_dash", "has_semicolon",
+]
+
+
+# ---------------------------------------------------------------------
+# Style features
+# ---------------------------------------------------------------------
+def style_features(texts):
+    """Compute all 15 handcrafted style features (fixed formulas, no fitting)."""
+    s = pd.Series(list(texts))
+    words = s.str.split()
+    wc = words.str.len()
+    sc = s.str.count(SENT_END).clip(lower=1)
+    out = pd.DataFrame({
+        "word_count": wc,
+        "sentence_count": sc,
+        "avg_word_len": words.apply(lambda w: np.mean([len(x) for x in w])),
+        "log_avg_sentence_len": np.log1p(wc / sc),
+        "em_dash_rate": s.str.count("—") / wc,
+        "semicolon_rate": s.str.count(";") / wc,
+        "comma_rate": s.str.count(",") / wc,
+        "colon_rate": s.str.count(":") / wc,
+        "question_rate": s.str.count(r"\?") / wc,
+        "exclaim_rate": s.str.count("!") / wc,
+        "paren_rate": s.str.count(r"\(") / wc,
+        "quote_rate": s.str.count("[“”\"]") / wc,
+        "curly_apos_rate": s.str.count("’") / wc,
+        "has_em_dash": s.str.contains("—").astype(int),
+        "has_semicolon": s.str.contains(";").astype(int),
+    })
+    return out
+
+
+def style_features_kept(texts):
+    """Only the 12 selected style features."""
+    return style_features(texts)[STYLE_KEEP]
+
+
+# ---------------------------------------------------------------------
+# Feature builders (all return UNFITTED transformers)
+# ---------------------------------------------------------------------
+def make_word_tfidf():
+    return TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
+
+
+def make_char_tfidf():
+    return TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2,
+                           sublinear_tf=True, lowercase=False)
+
+
+def make_style():
+    return make_pipeline(FunctionTransformer(style_features_kept), StandardScaler())
+
 
 def make_features():
-    """
-    Return an unfitted sklearn transformer: text -> numbers.
-    """
-    ...
+    """Word TF-IDF + char TF-IDF + 12 scaled style features. Unfitted."""
+    return FeatureUnion([
+        ("word", make_word_tfidf()),
+        ("char", make_char_tfidf()),
+        ("style", make_style()),
+    ])
 
+
+# ---------------------------------------------------------------------
+# Evaluation
+# ---------------------------------------------------------------------
 def evaluate(model, texts, labels, groups):
-    """
-    Run GroupKFold. Return a dict with the 4 mean scores.
-    """
-    ...
+    """5-fold GroupKFold (by prompt). Returns mean scores across folds."""
+    scoring = {
+        "balanced_accuracy": "balanced_accuracy",
+        "macro_precision": "precision_macro",
+        "macro_recall": "recall_macro",
+        "macro_f1": "f1_macro",
+    }
+    res = cross_validate(model, texts, labels, groups=groups,
+                         cv=GroupKFold(n_splits=N_SPLITS), scoring=scoring, n_jobs=-1)
+    return {name: res[f"test_{name}"].mean() for name in scoring}
