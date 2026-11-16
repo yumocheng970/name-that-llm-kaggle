@@ -52,14 +52,16 @@ STYLE_KEEP = [
 # ---------------------------------------------------------------------
 def style_features(texts):
     """Compute all 15 handcrafted style features (fixed formulas, no fitting)."""
-    s = pd.Series(list(texts))
+    # Missing or empty texts become "" so nothing divides by zero
+    s = pd.Series(list(texts)).fillna("").astype(str)
     words = s.str.split()
-    wc = words.str.len()
+    wc_raw = words.str.len()
+    wc = wc_raw.clip(lower=1)  # only changes texts with 0 words
     sc = s.str.count(SENT_END).clip(lower=1)
     out = pd.DataFrame({
-        "word_count": wc,
+        "word_count": wc_raw,
         "sentence_count": sc,
-        "avg_word_len": words.apply(lambda w: np.mean([len(x) for x in w])),
+        "avg_word_len": words.apply(lambda w: np.mean([len(x) for x in w]) if w else 0.0),
         "log_avg_sentence_len": np.log1p(wc / sc),
         "em_dash_rate": s.str.count("—") / wc,
         "semicolon_rate": s.str.count(";") / wc,
