@@ -6,7 +6,9 @@ Only final, reusable functions and decisions live here.
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.model_selection import GroupKFold, cross_validate
+from sklearn.metrics import make_scorer, matthews_corrcoef
+from sklearn.model_selection import (GroupKFold, GroupShuffleSplit,
+                                     cross_validate)
 from sklearn.pipeline import FeatureUnion, make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
@@ -107,14 +109,35 @@ def make_features():
 # ---------------------------------------------------------------------
 # Evaluation
 # ---------------------------------------------------------------------
-def evaluate(model, texts, labels, groups):
-    """5-fold GroupKFold (by prompt). Returns mean scores across folds."""
+def evaluate(model, texts, labels, groups, return_train=False):
+    """5-fold GroupKFold (by prompt). Returns mean scores across folds.
+
+    return_train=True also adds train_<metric> keys (for overfitting checks).
+    Slower, so off by default.
+    """
     scoring = {
         "balanced_accuracy": "balanced_accuracy",
         "macro_precision": "precision_macro",
         "macro_recall": "recall_macro",
         "macro_f1": "f1_macro",
+        "accuracy": "accuracy",
+        "mcc": make_scorer(matthews_corrcoef),
     }
     res = cross_validate(model, texts, labels, groups=groups,
-                         cv=GroupKFold(n_splits=N_SPLITS), scoring=scoring, n_jobs=-1)
-    return {name: res[f"test_{name}"].mean() for name in scoring}
+                         cv=GroupKFold(n_splits=N_SPLITS), scoring=scoring,
+                         return_train_score=return_train, n_jobs=-1)
+    out = {name: res[f"test_{name}"].mean() for name in scoring}
+    if return_train:
+        out.update({f"train_{name}": res[f"train_{name}"].mean()
+                    for name in scoring})
+    return out
+
+
+def group_train_test_split(df, test_size=0.2):
+    """Fixed train/test split by prompt (no prompt appears on both sides).
+    test_size is a share of PROMPTS, not rows."""
+    gss = GroupShuffleSplit(n_splits=1, test_size=test_size,
+                            random_state=RANDOM_STATE)
+    tr_idx, te_idx = next(gss.split(df, groups=df[GROUP_COL]))
+    return (df.iloc[tr_idx].reset_index(drop=True),
+            df.iloc[te_idx].reset_index(drop=True))
