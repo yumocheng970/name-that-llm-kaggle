@@ -151,7 +151,7 @@ Put the best parameters into `utils.py` as constants so other notebooks don't tu
 - Never commit data files (`*.csv`, `*.parquet`) or tokens.
 - The repo stays **private** until the competition ends (Jan 13, 2027) and grades are in.
 
-- ## Model Training and Hyperparameter Tuning (Q20–36)
+ ## Model Training and Hyperparameter Tuning (Q20–36)
 
 **Contributor:** Vinay Varshigan
 
