@@ -143,3 +143,27 @@ def group_train_test_split(df, test_size=0.2):
     tr_idx, te_idx = next(gss.split(df, groups=df[GROUP_COL]))
     return (df.iloc[tr_idx].reset_index(drop=True),
             df.iloc[te_idx].reset_index(drop=True))
+
+
+# add to the imports at the top
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
+                             f1_score, precision_score, recall_score)
+
+def make_nb_features():
+    """Word + char TF-IDF only, no style features. Unfitted.
+    For Naive Bayes, which needs non-negative input."""
+    return FeatureUnion([
+        ("word", make_word_tfidf()),
+        ("char", make_char_tfidf()),
+    ])
+
+def score_predictions(y_true, y_pred):
+    """The same 6 metrics as evaluate(), for one set of predictions."""
+    return {
+        "balanced_accuracy": balanced_accuracy_score(y_true, y_pred),
+        "macro_precision": precision_score(y_true, y_pred, average="macro", zero_division=0),
+        "macro_recall": recall_score(y_true, y_pred, average="macro", zero_division=0),
+        "macro_f1": f1_score(y_true, y_pred, average="macro", zero_division=0),
+        "accuracy": accuracy_score(y_true, y_pred),
+        "mcc": matthews_corrcoef(y_true, y_pred),
+    }
