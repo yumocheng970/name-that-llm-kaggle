@@ -150,3 +150,54 @@ Put the best parameters into `utils.py` as constants so other notebooks don't tu
 - Changing a shared function's **name, input, or output**? Tell the other person first.
 - Never commit data files (`*.csv`, `*.parquet`) or tokens.
 - The repo stays **private** until the competition ends (Jan 13, 2027) and grades are in.
+
+- ## Model Training and Hyperparameter Tuning (Q20–36)
+
+**Contributor:** Vinay Varshigan
+
+**Notebooks:**
+- `02_models.ipynb` — Model training and initial evaluation (Q20–27)
+- `03_tuning.ipynb` — Hyperparameter optimization and performance analysis (Q28–36)
+
+### Work Completed
+
+**1. Model Development (Q20–27)**
+
+- Implemented three supervised classification models: Logistic Regression, Linear SVM, and Multinomial Naive Bayes.
+- Used the existing TF-IDF and writing-style feature extraction functions from `utils.py`.
+- Split the 2,699 training passages into 2,159 training and 540 holdout samples, grouped by `prompt_id`.
+- Trained and evaluated the three classifiers using an additional group-aware validation split.
+- Recorded initial accuracy, balanced accuracy, macro precision, macro recall, and macro F1-score.
+
+**2. Hyperparameter Tuning (Q28–36)**
+
+- Implemented GridSearchCV and RandomizedSearchCV for all three models.
+- Used five-fold GroupKFold cross-validation to prevent prompt leakage.
+- Tuned `C` for Logistic Regression and Linear SVM and `alpha` for Multinomial Naive Bayes.
+- Compared baseline performance against tuned configurations.
+- Investigated training-validation performance gaps and regularization.
+- Evaluated the selected configurations on the independent 540-passage holdout set.
+
+### Results
+
+| Model | Baseline CV | Best Tuned CV | Final Holdout |
+|---|---:|---:|---:|
+| Logistic Regression | 30.32% | 33.52% | 33.70% |
+| Linear SVM | 34.49% | 34.49% | 32.96% |
+| Multinomial Naive Bayes | 25.42% | 26.06% | 27.41% |
+
+All values represent balanced accuracy.
+
+### Key Findings
+
+- Linear SVM achieved the highest five-fold cross-validation balanced accuracy (34.49%).
+- Logistic Regression achieved the highest holdout balanced accuracy (33.70%).
+- Hyperparameter tuning improved Logistic Regression and Naive Bayes but did not improve Linear SVM beyond its original configuration.
+- All three models showed substantial training-validation performance gaps, suggesting overfitting.
+- Logistic Regression and Linear SVM performed better than Naive Bayes on previously unseen prompts.
+
+### Next Steps
+
+- Integrate the notebooks with the team's final project.
+- Verify reproducibility across environments.
+- Incorporate the results into the final report and poster.
