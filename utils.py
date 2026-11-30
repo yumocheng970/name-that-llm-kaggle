@@ -6,7 +6,9 @@ Only final, reusable functions and decisions live here.
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics import make_scorer, matthews_corrcoef
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
+                             f1_score, make_scorer, matthews_corrcoef,
+                             precision_score, recall_score)
 from sklearn.model_selection import (GroupKFold, GroupShuffleSplit,
                                      cross_validate)
 from sklearn.pipeline import FeatureUnion, make_pipeline
@@ -107,6 +109,16 @@ def make_features():
         ("style", make_style()),
     ])
 
+def make_nb_features():
+    """Word + char TF-IDF only, no style features. Unfitted.
+
+    For Naive Bayes, which needs non-negative input (the scaled style
+    features can be negative).
+    """
+    return FeatureUnion([
+        ("word", make_word_tfidf()),
+        ("char", make_char_tfidf()),
+    ])
 
 # ---------------------------------------------------------------------
 # Evaluation
@@ -134,7 +146,20 @@ def evaluate(model, texts, labels, groups, return_train=False):
                     for name in scoring})
     return out
 
-
+def score_predictions(y_true, y_pred):
+    """The same 6 metrics as evaluate(), for one set of predictions
+    (e.g. a holdout split)."""
+    return {
+        "balanced_accuracy": balanced_accuracy_score(y_true, y_pred),
+        "macro_precision": precision_score(y_true, y_pred, average="macro",
+                                           zero_division=0),
+        "macro_recall": recall_score(y_true, y_pred, average="macro",
+                                     zero_division=0),
+        "macro_f1": f1_score(y_true, y_pred, average="macro", zero_division=0),
+        "accuracy": accuracy_score(y_true, y_pred),
+        "mcc": matthews_corrcoef(y_true, y_pred),
+    }
+  
 def group_train_test_split(df, test_size=0.2):
     """Fixed train/test split by prompt (no prompt appears on both sides).
     test_size is a share of PROMPTS, not rows."""
